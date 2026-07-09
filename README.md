@@ -21,6 +21,23 @@ foram reescritas para seguir as regras específicas da UFJF.
 > catalográfica oficial** em <http://www.ufjf.br/biblioteca> antes da
 > entrega final — este modelo apenas reserva a página.
 
+
+## Como citar
+
+Caso venha a utilizar, favor citar (DOI: 10.5281/zenodo.21282511):
+
+```bibtex
+@software{duque2026quarto,
+  author    = {Duque, Guilherme de Abreu},
+  title     = {Quarto Template for {UFJF} Dissertations and Theses},
+  year      = {2026},
+  publisher = {Zenodo},
+  version   = {v1.0.0},
+  doi       = {10.5281/zenodo.21282511},
+  url       = {https://doi.org/10.5281/zenodo.21282511}
+}
+```
+
 ## Requisitos
 
 - [Quarto](https://quarto.org/) ≥ 1.4
@@ -107,8 +124,5 @@ foram reescritas para seguir as regras específicas da UFJF.
 - Port para Quarto (`iesp-uerj`): [Felipe Lamarca](https://github.com/felipelmc/Quarto-Model-IESP).
 - Adaptação para as regras da UFJF (`ufjf`): Guilherme de Abreu Duque, com apoio do [Claude Code](https://claude.com/claude-code) (Anthropic) na engenharia da classe LaTeX e do template Quarto.
 
-Verifique a licença do repositório `Quarto-Model-IESP` antes de republicar
-este material publicamente, e adicione uma licença ao seu próprio
-repositório caso pretenda distribuí-lo.
 
 Co-Authored-By: Claude <noreply@anthropic.com>
