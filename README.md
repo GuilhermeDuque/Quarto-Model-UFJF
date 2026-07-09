@@ -110,3 +110,5 @@ foram reescritas para seguir as regras específicas da UFJF.
 Verifique a licença do repositório `Quarto-Model-IESP` antes de republicar
 este material publicamente, e adicione uma licença ao seu próprio
 repositório caso pretenda distribuí-lo.
+
+Co-Authored-By: Claude <noreply@anthropic.com>
