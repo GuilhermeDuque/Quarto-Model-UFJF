@@ -24,7 +24,7 @@ foram reescritas para seguir as regras específicas da UFJF.
 
 ## Como citar
 
-Caso venha a utilizar, favor citar (DOI: 10.5281/zenodo.21282511):
+Caso venha a utilizar, favor citar  (DOI: [10.5281/zenodo.21282511](https://zenodo.org/records/21282511)):
 
 ```bibtex
 @software{duque2026quarto,
