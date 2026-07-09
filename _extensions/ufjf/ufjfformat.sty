@@ -1,0 +1,593 @@
+\NeedsTeXFormat{LaTeX2e}
+% ufjfformat.sty
+% Comandos de dados e elementos pre-textuais para trabalhos academicos da UFJF,
+% adaptado do repUERJformat.sty (Prof. Luis Fernando de Oliveira / Mateus
+% Pestana) para as regras do "Manual de normalizacao para apresentacao de
+% trabalhos academicos" do CDC/UFJF (edicao 22/11/2023, Resolucao 16/2016 do
+% CSPP).
+\ProvidesPackage{ufjfformat}[2026/07/09 v1.0 ufjfformat.sty]
+
+\RequirePackage{ifthen}
+\RequirePackage{enumitem}
+\RequirePackage{calc}
+\RequirePackage{pifont}
+\RequirePackage{keyval}
+\RequirePackage{lastpage}
+
+\RequirePackage{geometry}
+\RequirePackage{eso-pic}
+
+\RequirePackage{amsmath}
+\setlength{\mathindent}{0pt}
+
+% ------------------------------------------------------------------------
+% Opcoes de fonte: Times New Roman ou Arial (manual, secao 2.1)
+% ------------------------------------------------------------------------
+
+\newboolean{UFJFshowframe}
+\setboolean{UFJFshowframe}{false}
+\DeclareOption{frame=yes}  {\setboolean{UFJFshowframe}{true}}
+\DeclareOption{frame=no}   {\setboolean{UFJFshowframe}{false}}
+
+\newboolean{flaga}\setboolean{flaga}{false}
+\newboolean{flagb}\setboolean{flagb}{false}
+
+\DeclareOption{font=times}     {\setboolean{flaga}{true}\setboolean{flagb}{false}}
+\DeclareOption{font=arial}     {\setboolean{flaga}{false}\setboolean{flagb}{true}}
+\DeclareOption{font=sans}      {\setboolean{flaga}{false}\setboolean{flagb}{true}}
+\DeclareOption{font=default}   {\setboolean{flaga}{false}\setboolean{flagb}{false}}
+
+\ProcessOptions
+
+\ifthenelse{\boolean{flaga}\and\not\boolean{flagb}}
+  {
+    \RequirePackage{mathptmx}
+    \RequirePackage[T1]{fontenc}
+    \renewcommand*{\rmdefault}{ptm}
+  }
+  {
+    \ifthenelse{\not\boolean{flaga}\and\boolean{flagb}}
+      {
+        \RequirePackage[scaled=0.92]{helvet}
+        \RequirePackage[T1]{fontenc}
+        \renewcommand{\familydefault}{\sfdefault}
+      }
+      {}
+  }
+
+\ifthenelse{\boolean{UFJFshowframe}}
+  {\geometry{showframe=true}}{\geometry{showframe=false}}
+
+% Margens (manual, secao 2.3): esquerda e superior 3 cm; direita e
+% inferior 2 cm. Documento entregue apenas em formato digital (somente
+% anverso), portanto a classe e' configurada como "oneside".
+\geometry{top=3cm, bottom=2cm, left=3cm, right=2cm}
+
+% ------------------------------------------------------------------------
+% ------------------------------------------------------------------------
+
+\RequirePackage[brazil]{babel}
+\addto\captionsbrazil{%
+  \renewcommand\contentsname{Sum\'ario}
+  \renewcommand{\listfigurename}{Lista de ilustra\c{c}\~{o}es}
+  \renewcommand{\listtablename}{Lista de tabelas}
+  \renewcommand\bibname{Refer\^encias}
+  \renewcommand\indexname{\'Indice}
+  \renewcommand\figurename{Figura}
+  \renewcommand\legendname{Legenda}
+  \renewcommand\sourcename{Fonte}
+  \renewcommand\tablename{Tabela}
+  \renewcommand\partname{Parte}
+  \renewcommand\chaptername{Cap\'itulo}
+  \renewcommand\appendixname{Ap\^endice}
+  \renewcommand\annexname{Anexo}
+  \renewcommand\abstractname{Resumo}
+}
+
+\newcommand{\abrevnome}{Lista de abreviaturas e siglas}
+\newcommand{\simbnome}{Lista de s\'imbolos}
+\newcommand{\dedicatorianome}{Dedicat\'oria}
+\newcommand{\agradecimentosnome}{Agradecimentos}
+\newcommand{\orientadornome}{Orientador}
+\newcommand{\coorientadornome}{Coorientador}
+\newcommand{\resumonome}{Resumo}
+\newcommand{\glossarionome}{Gloss\'ario}
+
+% ------------------------------------------------------------------------
+
+\newcommand{\ifnotempty}[2]{%
+  \ifthenelse{\not\equal{#1}{}}%
+    {#2}%
+    {}%
+}
+
+% ------------------------------------------------------------------------
+% Comandos de dados
+% ------------------------------------------------------------------------
+
+% ---
+% Titulo do documento (idioma vernaculo e idioma estrangeiro)
+% ---
+\providecommand{\UFJFtitulo}{}
+\newcommand{\titulo}[1]{
+  \renewcommand{\UFJFtitulo}{#1}
+}
+
+\newcommand{\UFJFtitle}{}
+\renewcommand{\title}[1]{
+  \renewcommand{\UFJFtitle}{#1}
+}
+
+% ---
+% Subtitulo (opcional), precedido de dois-pontos na capa/folha de rosto
+% ---
+\providecommand{\UFJFsubtitulo}{}
+\newcommand{\subtitulo}[1]{
+  \renewcommand{\UFJFsubtitulo}{#1}
+}
+
+% ---
+% Palavras-chave (ate 4 por idioma neste template; separadas por
+% ponto-e-virgula, minusculas, terminadas em ponto -- manual, secao 3.8)
+% ---
+\newcommand{\chaveA}{}
+\newcommand{\chaveB}{}
+\newcommand{\chaveC}{}
+\newcommand{\chaveD}{}
+\newcommand{\palavraschaves}[4]{
+  \renewcommand{\chaveA}{#1}
+  \renewcommand{\chaveB}{#2}
+  \renewcommand{\chaveC}{#3}
+  \ifnotempty{#4}{\renewcommand{\chaveD}{#4}}
+}
+
+\newcommand{\keyA}{}
+\newcommand{\keyB}{}
+\newcommand{\keyC}{}
+\newcommand{\keyD}{}
+\newcommand{\keywords}[4]{
+  \renewcommand{\keyA}{#1}
+  \renewcommand{\keyB}{#2}
+  \renewcommand{\keyC}{#3}
+  \ifnotempty{#4}{\renewcommand{\keyD}{#4}}
+}
+% ---
+
+% ---
+% Autor (nome, sobrenome, abreviatura para referencia)
+% ---
+\providecommand{\UFJFautor}{}
+\newcommand{\autor}[3]{
+  \author{#1 #2}
+  \newcommand{\UFJFautornome}{#1}
+  \newcommand{\UFJFautornomeabvr}{#3}
+  \newcommand{\UFJFautorsobrenome}{#2}
+  \renewcommand{\UFJFautor}{\UFJFautornome\ \UFJFautorsobrenome}
+}
+% ---
+
+% ---
+% Local
+% ---
+\providecommand{\UFJFlocal}{}
+\newcommand{\local}[1]{
+  \renewcommand{\UFJFlocal}{#1}
+}
+% ---
+
+% ---
+% Data (dia, mes, ano)
+% ---
+\providecommand{\UFJFdata}{}
+\newcommand{\data}[3]{
+  \date{#1}
+  \newcommand{\UFJFdia}{#1}
+  \newcommand{\UFJFmes}{#2}
+  \newcommand{\UFJFano}{#3}
+  \renewcommand{\UFJFdata}{\UFJFano}
+}
+% ---
+
+% ---
+% Instituicao: universidade, faculdade/unidade academica e curso, na ordem
+% exigida pela capa (manual, secao 3.1: a) instituicao; b) faculdade;
+% c) curso)
+% ---
+\providecommand{\UFJFinstituicao}{}
+\newcommand{\instituicao}[3]{
+  \newcommand{\UFJFuniversidade}{#1}
+  \newcommand{\UFJFfaculdade}{#2}
+  \newcommand{\UFJFcurso}{#3}
+  \renewcommand{\UFJFinstituicao}{
+    \MakeUppercase{\UFJFuniversidade}\par
+    \ifnotempty{\UFJFfaculdade}{\MakeUppercase{\UFJFfaculdade}\par}
+    \MakeUppercase{\UFJFcurso}
+  }
+}
+% ---
+
+% ---
+% Tipo de trabalho / titulacao
+% ---
+\newcommand{\UFJFtitulacao}{}
+\newcommand{\UFJFgrau}{}
+\newcommand{\UFJFdocumento}{}
+\newcommand{\UFJFposgraduacao}{}
+\newcommand{\presented}{apresentada}
+% ---
+\newcommand{\grau}[1]{
+  \ifthenelse{\equal{#1}{Mestre}}{
+    \renewcommand{\UFJFtitulacao}{Mestre}
+    \renewcommand{\UFJFgrau}{Mestrado}
+    \renewcommand{\UFJFdocumento}{Disserta\c{c}\~ao}
+    \renewcommand{\UFJFposgraduacao}
+      {Programa de P\'os-Gradua\c{c}\~ao em \UFJFcurso}
+  }{\ifthenelse{\equal{#1}{Doutor}}{
+      \renewcommand{\UFJFtitulacao}{Doutor}
+      \renewcommand{\UFJFgrau}{Doutorado}
+      \renewcommand{\UFJFdocumento}{Tese}
+      \renewcommand{\UFJFposgraduacao}
+        {Programa de P\'os-Gradua\c{c}\~ao em \UFJFcurso}
+    }{\ifthenelse{\equal{#1}{Bacharel}}{
+        \renewcommand{\UFJFtitulacao}{Bacharel}
+        \renewcommand{\UFJFgrau}{Bacharelado}
+        \renewcommand{\UFJFdocumento}{Trabalho de Conclus\~ao de Curso}
+        \renewcommand{\UFJFposgraduacao}{curso de \UFJFcurso}
+        \renewcommand{\presented}{apresentado}
+      }{\ifthenelse{\equal{#1}{Licenciado}}{
+          \renewcommand{\UFJFtitulacao}{Licenciado}
+          \renewcommand{\UFJFgrau}{Licenciatura}
+          \renewcommand{\UFJFdocumento}{Trabalho de Conclus\~ao de Curso}
+          \renewcommand{\UFJFposgraduacao}{curso de \UFJFcurso}
+          \renewcommand{\presented}{apresentado}
+        }{
+          \renewcommand{\UFJFtitulacao}{Graduado em \UFJFcurso}
+          \renewcommand{\UFJFgrau}{Gradua\c{c}\~ao}
+          \renewcommand{\UFJFdocumento}{Trabalho de Conclus\~ao de Curso}
+          \renewcommand{\UFJFposgraduacao}{curso de \UFJFcurso}
+          \renewcommand{\presented}{apresentado}
+        }
+      }
+    }
+  }
+}
+% ---
+
+% ---
+% Natureza do trabalho / preambulo da folha de rosto e folha de aprovacao.
+% Espacamento simples, sem negrito, justificado a partir do centro da mancha
+% grafica (manual, secao 3.2). O texto padrao serve para dissertacoes/teses;
+% para outros formatos (TCC, unidades com fraseado proprio) sobrescreva com
+% a variavel YAML `natureza`.
+% ---
+\providecommand{\UFJFconcentracao}{}
+\newcommand{\areadeconcentracao}[1]{
+  \ifnotempty{#1}{\renewcommand{\UFJFconcentracao}{\'Area de concentra\c{c}\~ao: #1.}}
+}
+% ---
+\providecommand{\UFJFpreambulo}{}
+\newcommand{\preambulo}[1]{
+  \renewcommand{\UFJFpreambulo}{\singlespacing{#1}}
+}
+\preambulo{\UFJFdocumento\ \presented\ ao \UFJFposgraduacao, da \UFJFuniversidade, como requisito parcial \`a obten\c{c}\~ao do t\'itulo de \UFJFtitulacao. \UFJFconcentracao}
+% ---
+
+% ---
+% Palavras-chave impressas apos o Resumo/Abstract: minusculas, separadas por
+% ponto e virgula, alinhadas a esquerda, finalizadas com ponto (manual,
+% secao 3.8)
+% ---
+\newcommand{\imprimirchaves}{
+  \par\noindent\onehalfspacing Palavras-chave: \chaveA; \chaveB; \chaveC\ifnotempty{\chaveD}{; \chaveD}.
+}
+\newcommand{\printkeys}{
+  \par\noindent\onehalfspacing Keywords: \keyA; \keyB; \keyC\ifnotempty{\keyD}{; \keyD}.
+}
+% ---
+
+% ---
+% Orientador / coorientador
+% ---
+\providecommand{\UFJFsurpevisor}{}
+\providecommand{\UFJForientador}{}
+\newcommand{\orientador}[5][\orientadornome]{
+  \renewcommand{\UFJFsurpevisor}{#1}%
+  \newcommand{\UFJForientadortitulo}{#2}
+  \newcommand{\UFJForientadornome}{#3}
+  \newcommand{\UFJForientadorsobrenome}{#4}
+  \newcommand{\UFJForientadorinstituicao}{#5}
+  \renewcommand{\UFJForientador}
+    {\UFJForientadortitulo\ \UFJForientadornome\ \UFJForientadorsobrenome}
+}
+% ---
+\providecommand{\UFJFcosurpevisor}{}
+\providecommand{\UFJFcoorientador}{}
+\newcommand{\coorientador}[5][\coorientadornome]{
+  \renewcommand{\UFJFcosurpevisor}{#1}%
+  \newcommand{\UFJFcoorientadortitulo}{#2}
+  \newcommand{\UFJFcoorientadornome}{#3}
+  \newcommand{\UFJFcoorientadorsobrenome}{#4}
+  \newcommand{\UFJFcoorientadorinstituicao}{#5}
+  \renewcommand{\UFJFcoorientador}
+    {\UFJFcoorientadortitulo\ \UFJFcoorientadornome\ \UFJFcoorientadorsobrenome}
+}
+% ---
+
+% ---
+% Banca examinadora: nome/titulacao e instituicao centralizados, sem linha
+% de assinatura (o modelo do manual, secao 3.4, nao prescreve traco -- a
+% entrega e digital). Use \membrobanca* para incluir o sufixo "-- Orientador".
+% ---
+\newlength{\UFJFbancawidth}
+\setlength{\UFJFbancawidth}{12.25cm}
+\newlength{\UFJFbancaskip}
+\setlength{\UFJFbancaskip}{0.6cm}
+
+\newcommand{\UFJFbancaitem}[2]{%
+  \par\vspace{\UFJFbancaskip}
+  \begin{center}\singlespacing #1\\ #2\end{center}
+}
+
+\makeatletter
+\newcommand{\membrobanca}{\@ifstar{\UFJFbancaorientador}{\UFJFbancaitem}}
+\newcommand{\UFJFbancaorientador}[2]{\UFJFbancaitem{#1\ --\ \UFJFsurpevisor}{#2}}
+\makeatother
+% mantem compatibilidade com o nome usado no repUERJ, caso reaproveitado
+\let\assinatura\membrobanca
+% ---
+
+% ------------------------------------------------------------------------
+% Elemento pre-textual - Capa
+% (manual, secao 3.1: sem imagens; fonte Times/Arial 12, centralizado)
+% ------------------------------------------------------------------------
+
+\newcommand{\capa}{
+  \setcounter{page}{0}{
+    \thispagestyle{empty}
+    \centering
+    \null\vfill
+    \UFJFinstituicao\par
+    \vfill\vfill
+    \UFJFautor\par
+    \vfill\vfill
+    {\bfseries\UFJFtitulo}\ifnotempty{\UFJFsubtitulo}{: \UFJFsubtitulo}\par
+    \vfill\vfill\vfill\vfill
+    \UFJFlocal\\[0.3\baselineskip]
+    \UFJFdata
+    \vfill\null
+    \normalsize\cleardoublepage
+  }
+}
+
+% ------------------------------------------------------------------------
+% Elemento pre-textual - Folha de rosto
+% (manual, secao 3.2: autor; titulo; natureza do documento, espacamento
+% simples e justificada a partir do centro da mancha grafica; orientador
+% (alinhamento livre, sugestao a esquerda); local e ano)
+% ------------------------------------------------------------------------
+
+\newcommand{\folhaderosto}{
+  \thispagestyle{empty}%
+  {
+    \centering
+      \UFJFautor\par
+      \vfill\vfill
+      {\bfseries\UFJFtitulo}\ifnotempty{\UFJFsubtitulo}{: \UFJFsubtitulo}\par
+      \vfill\vfill\vfill
+      \vspace{.8cm}
+      \hspace{.49\textwidth}
+      \begin{minipage}{.5\textwidth}
+         \UFJFpreambulo
+       \end{minipage}%
+       \vfill\vfill\vfill\vfill
+      \begin{flushleft}
+      \UFJFsurpevisor: \UFJForientador\par
+      \ifnotempty{\UFJFcoorientador}{
+         {\UFJFcosurpevisor: \UFJFcoorientador}\par
+      }
+      \end{flushleft}
+      \vfill\vfill\vfill
+      \UFJFlocal\\[0.1\baselineskip]
+    \UFJFdata
+    \cleardoublepage
+  }
+}
+
+% ------------------------------------------------------------------------
+% Elemento pre-textual - Ficha catalografica
+% (manual, secao 3.3: gerada pelo site da Biblioteca UFJF; fica no verso da
+% folha de rosto; nao e contada nem numerada)
+% ------------------------------------------------------------------------
+
+\newcommand{\fichacatalografica}[1]{
+  \addtocounter{page}{-1}
+  \ifthenelse{\not\equal{#1}{}}
+    {\includepdf[pages=1]{#1}}
+    {
+      \thispagestyle{empty}
+      \vspace*{\fill}
+      % A ficha catalografica oficial e' gerada em http://www.ufjf.br/biblioteca
+      % e deve substituir esta pagina reservada. Para inseri-la
+      % automaticamente, informe o caminho do PDF gerado no campo
+      % `ficha-pdf` do YAML.
+      \begin{singlespace*}
+        \noindent\hspace*{\fill}
+        \fbox{\parbox{13cm}{\centering
+          \vspace*{0.3\baselineskip}
+          {\bfseries Ficha catalogr\'afica}\\[0.6\baselineskip]
+          A ficha catalogr\'afica oficial \'e gerada pelo sistema da
+          Biblioteca da UFJF (\texttt{http://www.ufjf.br/biblioteca}) e deve
+          ser inserida no verso da folha de rosto, substituindo esta
+          p\'agina reservada.\\[0.4\baselineskip]
+          {\footnotesize (Para inseri-la automaticamente, informe o caminho
+          do PDF gerado no campo \texttt{ficha-pdf} do YAML.)}
+          \vspace*{0.3\baselineskip}
+        }}
+        \hspace*{\fill}
+      \end{singlespace*}
+      \vspace*{\fill}
+      \cleardoublepage
+    }
+  \onehalfspacing
+}
+
+% ------------------------------------------------------------------------
+% Elemento pre-textual - Folha de aprovacao
+% (manual, secao 3.4: autoria; titulo/subtitulo; natureza do trabalho;
+% data de aprovacao; nome, titulacao e instituicao da banca examinadora --
+% sem numeracao de secao e sem titulo na pagina)
+% ------------------------------------------------------------------------
+
+\newenvironment{folhadeaprovacao}{
+  \thispagestyle{empty}%
+    {
+      \centering
+      \UFJFautor\par
+      \vspace{1.0cm}
+      {\bfseries\UFJFtitulo}\ifnotempty{\UFJFsubtitulo}{: \UFJFsubtitulo}\\
+      \vspace{1.0cm}
+    }
+    \noindent\hspace{.49\textwidth}
+    \begin{minipage}{.5\textwidth}
+      \UFJFpreambulo
+    \end{minipage}%
+    \vspace{1.3cm}
+    \noindent Aprovada em \UFJFdia\ de \UFJFmes\ de \UFJFano.\par
+    \vspace{0.8cm}
+    \begin{center}
+      \textbf{BANCA EXAMINADORA}
+    \end{center}
+    \membrobanca*{\UFJForientadortitulo\ \UFJForientadornome\ \UFJForientadorsobrenome}{\UFJForientadorinstituicao}
+    \ifnotempty{\UFJFcoorientador}{
+      \membrobanca{\UFJFcoorientadortitulo\ \UFJFcoorientadornome\ \UFJFcoorientadorsobrenome}{\UFJFcoorientadorinstituicao}
+    }
+}
+{
+  \cleardoublepage
+}
+
+% ------------------------------------------------------------------------
+% Elemento pre-textual - Lista de abreviaturas e siglas
+% ------------------------------------------------------------------------
+
+\makeatletter
+\newlength{\abrevlabel}
+\setlength{\abrevlabel}{2.5cm}
+
+\newcommand{\abreviatura}[2]{
+  \noindent{\makebox[\abrevlabel]{#1\hfill}\parbox[t]{\textwidth-\abrevlabel}{#2\\[-0.6\baselineskip]}}
+}
+
+\newcommand\abrevitem[2]{%
+  \write\@auxout{\noexpand\@writefile{abr}{\noexpand\abreviatura{#1}{#2}}}
+  {#2 (#1)}
+}
+
+\newcommand\listadeabreviaturas{%
+  \pretextualchapter{\abrevnome}
+    \@starttoc{abr}
+}
+\makeatother
+
+% ------------------------------------------------------------------------
+% Elemento pre-textual - Lista de simbolos
+% ------------------------------------------------------------------------
+
+\makeatletter
+\newlength{\simblabel}
+\setlength{\simblabel}{2.5cm}
+
+\newcommand{\simbolo}[2]{
+  \noindent{\makebox[\simblabel]{\ensuremath{#1}\hfill}\parbox[t]{\textwidth-\simblabel}{#2\\[-0.6\baselineskip]}}
+}
+
+\newcommand\simbitem[2]{%
+  \write\@auxout{\noexpand\@writefile{sim}{\noexpand\simbolo{#1}{#2}}}
+  {#1: #2}
+}
+
+\newcommand\listadesimbolos{%
+  \pretextualchapter{\simbnome}
+    \@starttoc{sim}
+}
+\makeatother
+
+% ------------------------------------------------------------------------
+% Elemento pos-textual - Glossario
+% ------------------------------------------------------------------------
+
+\makeatletter
+\newlength{\glosslabel}\setlength{\glosslabel}{2.5cm}
+
+\newcommand{\definicao}[2]{
+  \noindent{\makebox[\glosslabel]{#1\hfill}\parbox[t]{\textwidth-\glosslabel}{#2\\[-0.6\baselineskip]}}
+}
+
+\newcommand\glossitem[2]{%
+  \write\@auxout{\noexpand\@writefile{glo}{\noexpand\definicao{#1}{#2}}}
+}
+
+\newcommand\glossario{%
+  \pretextualchapter{\glossarionome}
+    \@starttoc{glo}
+}
+\makeatother
+
+% ------------------------------------------------------------------------
+% Listas com marcadores (alineas etc.)
+% ------------------------------------------------------------------------
+
+\newlist{itemizacao}{itemize}{1}
+\setlist[itemizacao,1]{leftmargin=*,labelindent=\parindent,
+                       parsep=0pt,itemsep=0pt,label=\textbullet}
+\newlist{alinea}{enumerate}{2}
+\setlist[alinea,1]{leftmargin=*,
+                   labelindent=\parindent,
+                   parsep=0pt,
+                   itemsep=0pt,
+                   label={\alph*)}
+}
+\setlist[alinea,2]{leftmargin=*,
+                   labelindent=0pt,
+                   parsep=0pt,
+                   itemsep=0pt,
+                   label={--}
+}
+
+% ------------------------------------------------------------------------
+% Citacao direta com mais de 3 linhas: recuo de 4 cm, fonte um ponto menor,
+% espacamento simples, sem aspas (manual, secao 4.2.1)
+% ------------------------------------------------------------------------
+
+\newenvironment*{citacao}{%
+  \singlespacing
+  \list{}%
+  \small%
+  \addtolength{\leftskip}{4cm}%
+  \item[]%
+}{%
+  \endlist
+  \onehalfspacing
+}%
+
+% Pandoc converte blocos ">" do Markdown em \begin{quote}...\end{quote}: e a
+% forma mais natural de escrever uma citacao direta longa no .qmd, entao
+% redefinimos o ambiente `quote` (herdado da ufjf.cls) para seguir a mesma
+% formatacao de \citacao acima.
+\renewenvironment{quote}{%
+  \singlespacing
+  \list{}{\leftmargin4cm\rightmargin0pt}%
+  \small%
+  \item\relax
+}{%
+  \endlist
+  \onehalfspacing
+}%
+
+% ------------------------------------------------------------------------
+
+\let\sumario\tableofcontents
+\let\listadefiguras\listoffigures
+\let\listadetabelas\listoftables
+
+% ------------------------------------------------------------------------

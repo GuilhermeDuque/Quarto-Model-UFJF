@@ -1,0 +1,168 @@
+---
+format:
+  ufjf-pdf: default
+lang: pt
+
+# lang-en: true  # descomente para corpo do texto em inglês (capa, folha de
+#                # rosto, folha de aprovação e ficha catalográfica continuam
+#                # em português, como exige o manual da UFJF)
+
+execute:
+  echo: false
+  warning: false
+  message: false
+
+# ---- Instituição (capa, seção 3.1: a) instituição; b) faculdade; c) curso) ----
+university: "Universidade Federal de Juiz de Fora"
+faculty: "Faculdade de Ciências Sociais"
+program: "Ciências Sociais"
+
+# ---- Autoria ----
+author-first: "Nome"
+author-last: "Sobrenome"
+author-abbrev: "Nome S."
+
+# ---- Título ----
+title: "Título do trabalho em português"
+title-en: "Title of the work in English"
+# subtitle: "Subtítulo, se houver"
+
+# ---- Grau e área de concentração ----
+# degree aceita: Mestre | Doutor | Bacharel | Licenciado (qualquer outro
+# valor gera "Graduado em <curso>")
+degree: "Mestre"
+# concentration-area: "Área de concentração, se o programa exigir"
+
+# ---- Natureza do trabalho (folha de rosto / folha de aprovação) ----
+# Texto padrão da classe (adequado a dissertações/teses stricto sensu):
+#   "<Documento> apresentad[a/o] ao Programa de Pós-Graduação em <curso>, da
+#   <universidade>, como requisito parcial à obtenção do título de
+#   <titulação>. Área de concentração: <área>."
+# Sobrescreva se o seu programa/unidade usa outro fraseado (ver exemplos na
+# seção 3.2 do manual, que variam por faculdade):
+# natureza: |
+#   Dissertação apresentada ao Programa de Pós-graduação em Ciências
+#   Sociais, da Universidade Federal de Juiz de Fora, como requisito
+#   parcial à obtenção do título de Mestre em Ciências Sociais.
+
+# ---- Data e local ----
+city: "Juiz de Fora"
+day: "dd"
+month: "mês"
+year: "2026"
+
+# ---- Orientador(a) ----
+advisor:
+  title: "Prof. Dr."
+  first: "Nome"
+  last: "do Orientador"
+  institution: "Universidade Federal de Juiz de Fora"
+
+# co-advisor:
+#   title: "Prof. Dr."
+#   first: "Nome"
+#   last: "do Coorientador"
+#   institution: "Universidade Federal de Juiz de Fora"
+
+# ---- Banca examinadora (folha de aprovação, seção 3.4) ----
+# O(a) orientador(a) é impresso automaticamente a partir de `advisor`, com o
+# sufixo "-- Orientador". Liste aqui apenas os demais membros:
+banca:
+  - name: "Prof. Dr. Nome do Membro"
+    institution: "Instituição do membro"
+  - name: "Prof.ª Dr.ª Nome do Membro"
+    institution: "Instituição do membro"
+
+# ---- Palavras-chave (até 4 por idioma; minúsculas, sem ponto final --
+# o ponto final e o "; " entre elas são inseridos automaticamente) ----
+kw-pt-1: "palavra-chave um"
+kw-pt-2: "palavra-chave dois"
+kw-pt-3: "palavra-chave três"
+kw-pt-4: "palavra-chave quatro"
+
+kw-en-1: "keyword one"
+kw-en-2: "keyword two"
+kw-en-3: "keyword three"
+kw-en-4: "keyword four"
+
+# ---- Ocultar elementos pré-textuais sem dados reais ainda ----
+# A ficha catalográfica é elemento obrigatório (manual, seção 3.3), mas só
+# pode ser gerada oficialmente em http://www.ufjf.br/biblioteca; até lá,
+# hide-ficha:true evita inserir uma página com dados inventados. Quando
+# tiver o PDF oficial, defina `ficha-pdf: caminho/para/ficha.pdf` e remova
+# hide-ficha.
+hide-ficha: true
+# ficha-pdf: "ficha_catalografica.pdf"
+hide-banca: false
+hide-dedicatoria: true
+hide-agradecimentos: true
+
+# dedicatoria: |
+#   Dedico este trabalho a...
+
+# agradecimentos: |
+#   Agradeço a...
+
+# epigrafe: |
+#   "Texto da epígrafe, relacionado ao conteúdo do trabalho."
+#
+#   Autor, ano.
+
+abstract: |
+  This is the abstract of the work, in a single paragraph, presenting the
+  objective, method and conclusions of the document (150 to 500 words, per
+  the UFJF manual, section 3.9).
+
+resumo: |
+  Este é o resumo do trabalho, em parágrafo único, apresentando o objetivo,
+  o método e as conclusões do documento (de 150 a 500 palavras, conforme o
+  manual da UFJF, seção 3.8).
+
+# ---- Referências bibliográficas (citeproc + CSL ABNT NBR 6023:2018 / 10520:2023) ----
+bibliography: bibliography.bib
+---
+
+# Introdução
+
+Texto da introdução, apresentando os objetivos da pesquisa, a razão de sua
+elaboração e a delimitação do tema [@exemplo2020].
+
+# Desenvolvimento
+
+Texto de abertura da seção de desenvolvimento.
+
+## Seção secundária
+
+Texto texto texto texto texto texto texto texto texto texto texto texto
+texto texto texto texto texto texto texto.
+
+### Seção terciária
+
+Texto texto texto texto texto texto texto texto texto texto texto texto
+texto texto texto texto texto texto texto.
+
+#### Seção quaternária
+
+Texto texto texto texto texto texto texto texto texto texto texto texto
+texto texto texto texto texto texto texto.
+
+##### Seção quinária
+
+Texto texto texto texto texto texto texto texto texto texto texto texto
+texto texto texto texto texto texto texto. O manual limita a numeração
+progressiva até este nível (seção 2.5).
+
+> Citação direta com mais de três linhas deve ter recuo de 4 cm a partir da
+> margem esquerda, fonte um ponto menor, espaçamento simples e sem aspas
+> (manual, seção 4.2.1). Basta usar uma citação em bloco (`>`) do Markdown
+> que o ambiente `citacao` da classe cuida da formatação.
+
+# Conclusão
+
+Texto da conclusão, apresentando as conclusões identificadas a partir do
+desenvolvimento.
+
+# Referências {.unnumbered}
+
+::: {#refs}
+:::

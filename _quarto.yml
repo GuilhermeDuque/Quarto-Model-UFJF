@@ -1,0 +1,5 @@
+project:
+  # Define a raiz do projeto para que o Quarto encontre _extensions/ufjf
+  type: default
+  render:
+    - main.qmd

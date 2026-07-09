@@ -1,0 +1,394 @@
+%% Template Pandoc/Quarto para trabalhos academicos da UFJF
+%% =============================================================================
+%% Baseado na extensao Quarto "iesp-uerj" de Felipe Lamarca
+%%   (https://github.com/felipelmc/Quarto-Model-IESP), que por sua vez porta a
+%% classe repUERJ (Mateus Pestana / Prof. Luis Fernando de Oliveira,
+%%   https://github.com/mateuspestana/modelo_latex_iespuerj) para Quarto.
+%% Classe ufjf.cls / pacote ufjfformat.sty (extensao "ufjf"): adaptacao para
+%% o "Manual de normalizacao para apresentacao de trabalhos academicos" do
+%% Centro de Difusao do Conhecimento (CDC) da UFJF, edicao 22/11/2023,
+%% amparado pela Resolucao 16/2016 do CSPP/UFJF.
+%%
+%% Conformidade ABNT: NBR 14724:2011 (apresentacao), NBR 6024:2012 (numeracao
+%% progressiva), NBR 6027:2012 (sumario), NBR 6028:2021 (resumo), NBR
+%% 6023:2018 (referencias) e NBR 10520:2023 (citacoes). As citacoes sao
+%% processadas pelo citeproc do Quarto usando a CSL abnt.csl (nao usar
+%% abntex2cite/BibTeX).
+%%
+%% Idioma: a flag YAML `lang-en: true` ativa os rotulos em ingles no corpo do
+%% texto (a capa, a folha de rosto, a folha de aprovacao e a ficha
+%% catalografica permanecem em portugues, como exige o manual da UFJF).
+%% =============================================================================
+
+\documentclass[a4paper,12pt,oneside,onecolumn,final,fleqn]{ufjf}
+
+% ---------------------------------------------------------------
+% Idioma (babel). ufjfformat tambem requer [brazil]; carregamos antes para
+% definir o idioma principal. brazil e sempre incluido (Resumo em PT).
+% ---------------------------------------------------------------
+$if(lang-en)$
+\usepackage[brazil,main=english]{babel}
+$else$
+\usepackage[brazil]{babel}
+$endif$
+
+% ---------------------------------------------------------------
+% Pacotes UFJF
+% ---------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage{makeidx}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{subfig}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{subfiles}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{gensymb}
+\usepackage{makecell}
+\usepackage[frame=no,font=$if(font)$$font$$else$times$endif$]{ufjfformat}
+
+% ---------------------------------------------------------------
+% Hyperref
+% ---------------------------------------------------------------
+\usepackage{hyperref}
+\definecolor{blue}{RGB}{41,5,195}
+\hypersetup{
+  unicode=false,
+  pdftitle={$title$},
+  pdfauthor={$author-first$ $author-last$},
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  filecolor=black,
+  urlcolor=black,
+  bookmarksdepth=4
+}
+
+% ---------------------------------------------------------------
+% Rotulos em ingles (quando lang-en). ufjfformat define os rotulos PT via
+% \addto\captionsbrazil; aqui fazemos o equivalente para o ingles.
+% ---------------------------------------------------------------
+$if(lang-en)$
+\addto\captionsenglish{%
+  \renewcommand\contentsname{Contents}%
+  \renewcommand{\listfigurename}{List of Illustrations}%
+  \renewcommand{\listtablename}{List of Tables}%
+  \renewcommand\bibname{References}%
+  \renewcommand\indexname{Index}%
+  \renewcommand\figurename{Figure}%
+  \renewcommand\legendname{Legend}%
+  \renewcommand\sourcename{Source}%
+  \renewcommand\tablename{Table}%
+  \renewcommand\appendixname{Appendix}%
+  \renewcommand\annexname{Annex}%
+}
+\renewcommand{\abrevnome}{List of Abbreviations}
+\renewcommand{\simbnome}{List of Symbols}
+% A mascara oficial em ingles mantem a capa, a folha de rosto (natureza do
+% trabalho e "Orientador:"), a folha de aprovacao e a ficha catalografica EM
+% PORTUGUES, conforme o manual da UFJF; apenas titulo, abstract e os rotulos
+% estruturais acima ficam em ingles.
+$endif$
+
+% ---------------------------------------------------------------
+% Correcao de entradas duplicadas no Sumario para \chapter* :
+% ufjf's \@schapter ja adiciona entrada com \bf\uppercase ao TOC. Pandoc
+% tambem adiciona \addcontentsline apos \chapter*, gerando duplicata em
+% caixa normal. Suprimimos a chamada extra do Pandoc com uma flag que e
+% ativada apos \@schapter processar a sua entrada.
+% ---------------------------------------------------------------
+\makeatletter
+\newif\if@ufjf@suppress@nexttoc
+\@ufjf@suppress@nexttocfalse
+
+\let\@ufjf@orig@schapter\@schapter
+\def\@schapter#1{%
+  \@ufjf@orig@schapter{#1}%
+  \@ufjf@suppress@nexttoctrue
+}
+
+\let\@ufjf@orig@addcontentsline\addcontentsline
+\def\addcontentsline#1#2#3{%
+  \if@ufjf@suppress@nexttoc
+    \@ufjf@suppress@nexttocfalse
+  \else
+    \@ufjf@orig@addcontentsline{#1}{#2}{#3}%
+  \fi
+}
+\makeatother
+
+% ---------------------------------------------------------------
+% Compatibilidade Pandoc
+% ---------------------------------------------------------------
+
+% Listas compactas geradas pelo Pandoc
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% Suporte a URLs longas
+\usepackage{xurl}
+
+% Bloco verbatim (necessario para codigo)
+\usepackage{fancyvrb}
+\VerbatimFootnotes
+
+% Destaque de sintaxe (Pandoc --highlight-style)
+$if(highlighting-macros)$
+$highlighting-macros$
+$endif$
+
+% Lista de referencias do citeproc (ambiente CSLReferences) -- bloco canonico Quarto
+$if(csl-refs)$
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\singlespacing% ABNT NBR 6023: referencias em espacamento simples
+  \begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+$endif$
+
+% ---------------------------------------------------------------
+% Metadados UFJF (lidos do YAML front matter)
+% ---------------------------------------------------------------
+
+\instituicao{$university$}
+            {$faculty$}
+            {$program$}
+
+\autor{$author-first$}
+      {$author-last$}
+      {$author-abbrev$}
+
+\titulo{$title$}
+\title{$title-en$}
+$if(subtitle)$\subtitulo{$subtitle$}$endif$
+
+\palavraschaves{$kw-pt-1$}
+               {$kw-pt-2$}
+               {$kw-pt-3$}
+               {$kw-pt-4$}
+
+\keywords{$kw-en-1$}
+         {$kw-en-2$}
+         {$kw-en-3$}
+         {$kw-en-4$}
+
+\orientador{$advisor.title$}
+           {$advisor.first$}
+           {$advisor.last$}
+           {$advisor.institution$}
+
+$if(co-advisor)$
+\coorientador{$co-advisor.title$}
+             {$co-advisor.first$}
+             {$co-advisor.last$}
+             {$co-advisor.institution$}
+$endif$
+
+\grau{$degree$}
+\areadeconcentracao{$if(concentration-area)$$concentration-area$$endif$}
+
+\local{$city$}
+\data{$day$}{$month$}{$year$}
+
+$if(natureza)$
+% Natureza do trabalho (folha de rosto / folha de aprovacao). Se ausente,
+% usa o texto padrao da classe (adequado para dissertacoes/teses de
+% pos-graduacao stricto sensu).
+\preambulo{$natureza$}
+$endif$
+
+% ---------------------------------------------------------------
+% Patch: ufjf.cls redefine figure e table com {width} obrigatorio,
+% incompativel com o output padrao do Pandoc. Restauramos a assinatura
+% LaTeX padrao (apenas [pos] opcional); a largura padrao passa a ser
+% \textwidth. Os estilos de caption (captionsetup{style=ufjf}) da classe
+% continuam ativos.
+%
+% \makeatletter e necessario para que \@float e \end@float sejam
+% tokenizados corretamente (@ precisa ter catcode 11 = letra).
+% ---------------------------------------------------------------
+\makeatletter
+\renewenvironment{figure}[1][htbp]{%
+  \@float{figure}[#1]%
+  \centering
+}{%
+  \end@float
+}
+
+\renewenvironment{table}[1][htbp]{%
+  \@float{table}[#1]%
+  \centering
+}{%
+  \end@float
+}
+
+% \pandocbounded: introduced in pandoc 3.x; not present in older
+% template boilerplate. Provide a safe no-op fallback.
+\providecommand{\pandocbounded}[1]{#1}
+\makeatother
+
+\makeindex
+
+% ================================================================
+\begin{document}
+% ================================================================
+
+% ---------------------------------------------------------------
+% ELEMENTOS PRE-TEXTUAIS
+% (manual, secao 1.1 -- ordem obrigatoria)
+% ---------------------------------------------------------------
+\frontmatter
+
+\capa
+\folhaderosto
+$if(hide-ficha)$$else$
+$if(ficha-pdf)$\fichacatalografica{$ficha-pdf$}$else$\fichacatalografica{}$endif$
+$endif$
+
+$if(hide-banca)$$else$
+\begin{folhadeaprovacao}
+$if(banca)$$for(banca)$  \membrobanca{$banca.name$}{$banca.institution$}
+$endfor$$endif$\end{folhadeaprovacao}
+$endif$
+
+$if(dedicatoria)$$if(hide-dedicatoria)$$else$
+\pretextualchapter{}
+
+\vfill
+$dedicatoria$
+$endif$$endif$
+
+$if(agradecimentos)$$if(hide-agradecimentos)$$else$
+\pretextualchapter{$if(lang-en)$Acknowledgments$else$Agradecimentos$endif$}
+
+$agradecimentos$
+$endif$$endif$
+
+$if(epigrafe)$
+\pretextualchapter{}
+
+  \vfill
+  \begin{flushright}
+    $epigrafe$
+  \end{flushright}
+$endif$
+
+$if(lang-en)$
+% Em documento ingles, o Abstract (vernaculo do trabalho) vem antes do
+% Resumo (PT), mas ambos sao obrigatorios (manual, secoes 3.8 e 3.9).
+\pretextualchapter{Abstract}
+
+$abstract$
+
+\printkeys
+
+\pretextualchapter{Resumo}
+
+$resumo$
+
+\imprimirchaves
+$else$
+\pretextualchapter{Resumo}
+
+$resumo$
+
+\imprimirchaves
+
+\pretextualchapter{Abstract}
+
+$abstract$
+
+\printkeys
+$endif$
+
+\listadefiguras
+\listadetabelas
+
+$if(abreviaturas)$
+\pretextualchapter{$if(lang-en)$List of Abbreviations$else$Lista de abreviaturas e siglas$endif$}
+
+$for(abreviaturas)$\abreviatura{$abreviaturas.sigla$}{$abreviaturas.extenso$}
+$endfor$
+$endif$
+
+$if(simbolos)$
+\pretextualchapter{$if(lang-en)$List of Symbols$else$Lista de s\'imbolos$endif$}
+
+$for(simbolos)$\simbolo{$simbolos.simbolo$}{$simbolos.significado$}
+$endfor$
+$endif$
+
+\sumario
+
+% ---------------------------------------------------------------
+% ELEMENTOS TEXTUAIS
+% (o corpo termina com a lista de referencias -- ver main.qmd:
+%  "# Referencias" + "::: {#refs} :::")
+% ---------------------------------------------------------------
+\mainmatter
+
+$body$
+
+% ---------------------------------------------------------------
+% ELEMENTOS POS-TEXTUAIS (glossario, apendices, anexos)
+% ---------------------------------------------------------------
+\backmatter
+
+$if(glossario)$
+\postextualchapter*{$if(lang-en)$Glossary$else$Gloss\'ario$endif$}
+$for(glossario)$\definicao{$glossario.termo$}{$glossario.definicao$}
+$endfor$
+$endif$
+
+$if(apendices)$
+\appendix
+$for(apendices)$
+\postextualchapter{$apendices.titulo$}
+
+$apendices.conteudo$
+$endfor$
+$endif$
+
+$if(anexos)$
+\annex
+$for(anexos)$
+\postextualchapter{$anexos.titulo$}
+
+$anexos.conteudo$
+$endfor$
+$endif$
+
+\end{document}
